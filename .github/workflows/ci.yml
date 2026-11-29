@@ -21,9 +21,43 @@ jobs:
         run: |
           find . -path ./vendor -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: pwtest
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: pwtest
+      DB_USER: root
+      DB_PASS: root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, mbstring, mysqli, pdo_mysql, fileinfo, zip
+      - name: Get ProcessWire
+        run: git clone --depth 1 --branch master https://github.com/processwire/processwire.git "$RUNNER_TEMP/pw"
+      - name: Install ProcessWire and the module
+        run: php tests/ci/install-processwire.php "$RUNNER_TEMP/pw" "$GITHUB_WORKSPACE"
+      - name: Run the tests
+        working-directory: ${{ runner.temp }}/pw/site/modules/FieldtypeSelfHostedVideo
+        env:
+          SHV_TEST_WRITE: '1'
+        run: php tests/run.php
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: lint
+    needs: [lint, tests]
     runs-on: ubuntu-latest
     permissions:
       contents: write
