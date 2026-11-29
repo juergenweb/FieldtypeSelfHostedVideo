@@ -24,8 +24,8 @@
  * rules into a `.htaccess` file in the folder of each page that has blocked videos. Other web servers
  * need a rule in their configuration (see "Embedding on other websites" in the README).
  *
- * ProcessWire 3.x, Copyright 2026
- * https://processwire.com
+ * This file is part of the FieldtypeSelfHostedVideo module for ProcessWire 3.x
+ * Copyright 2026 Jürgen Kern, MIT License
  *
  */
 class SelfHostedVideoEmbed extends Wire {
