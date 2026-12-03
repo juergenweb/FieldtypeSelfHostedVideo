@@ -423,7 +423,7 @@ class SelfHostedVideoEmbed extends Wire {
 		));
 		curl_exec($curl);
 		$status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
-		curl_close($curl);
+		unset($curl); // the handle is freed here (curl_close() has had no effect since PHP 8.0 and is deprecated in 8.5)
 		if($status === 403) return true;
 		if($status === 200 || $status === 206) return false;
 		return null;

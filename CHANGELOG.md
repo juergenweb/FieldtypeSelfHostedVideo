@@ -1,6 +1,12 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - 2026-12-03
+
+### Fixed
+- PHP 8.5: the deprecation notice for `curl_close()` in the check whether the web server refuses embedding on other
+  websites
+
 ## [1.0.0] - 2026-10-21
 
 ### Added
